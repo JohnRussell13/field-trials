@@ -1,0 +1,10 @@
+# private
+CLAUDE.md
+PROGRESS.md
+application/
+cv-master-profile.md
+# environment
+.venv/
+__pycache__/
+.Rhistory
+.RData

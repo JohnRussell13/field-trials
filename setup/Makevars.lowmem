@@ -1,0 +1,7 @@
+# Lighter compiler flags for glmmTMB on a small-RAM VM (no LTO, no debug info)
+CXXFLAGS = -O1 -g0 -fpic
+CXX11FLAGS = -O1 -g0 -fpic
+CXX14FLAGS = -O1 -g0 -fpic
+CXX17FLAGS = -O1 -g0 -fpic
+LTO_OPT =
+LTO =
