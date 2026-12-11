@@ -84,18 +84,18 @@ for ax, what in zip(axes, ["design", "yield"]):
     norm = plt.Normalize(d.y.min(), d.y.max())
     for _, r in d.iterrows():
         fc = gen_col[r.gen] if what == "design" else plt.cm.viridis(norm(r.y))
-        ax.add_patch(Rectangle((r.col - 0.5, r.row - 0.5), 1, 1, fc=fc, ec="white", lw=1))
+        ax.add_patch(Rectangle((r.col - 0.5, r.row - 0.5), 1, 1, fc=fc, ec="white", lw=0.5))
         lab = r.nitro if what == "design" else f"{r.y:.0f}"
         ax.text(r.col, r.row, lab, ha="center", va="center", fontsize=8,
                 color="black" if what == "design" else "white")
     for wp, g in d.groupby("wp"):           # outline each main plot
         ax.add_patch(Rectangle((g.col.min() - 0.5, g.row.min() - 0.5),
                                g.col.max() - g.col.min() + 1, g.row.max() - g.row.min() + 1,
-                               fill=False, ec="black", lw=1.2))
+                               fill=False, ec="black", lw=3.5))
     for bl, g in d.groupby("block"):        # outline and label each block
         ax.add_patch(Rectangle((g.col.min() - 0.5, g.row.min() - 0.5),
                                g.col.max() - g.col.min() + 1, g.row.max() - g.row.min() + 1,
-                               fill=False, ec="red", lw=2.5))
+                               fill=False, ec="red", lw=5))
         left = g.col.min() == 1               # label blocks outside the field edge
         ax.text(-0.35 if left else 4.7, g.row.mean(), bl, color="red", ha="right" if left else "left",
                 va="center", fontsize=10, fontweight="bold", clip_on=False)
