@@ -4,7 +4,8 @@ library(agridat)
 
 sets <- c("yates.oats", "mcconway.turnip", "goulden.latin",
           "gomez.multilocsplitplot", "durban.splitplot",
-          "hughes.grapes", "acorsi.grayleafspot")
+          "hughes.grapes", "acorsi.grayleafspot",
+          "omer.sorghum")   # replaces gomez for multi-site: its rep column is miscoded
 
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 for (s in sets) {

@@ -1,11 +1,11 @@
-# Same analysis as 01_split_plot.py, in R.
-# Run from the repo root: Rscript scripts/01_split_plot.R
+# Same analysis as oats.py, in R.
+# Run from the repo root: Rscript scripts/01_split_plot/oats.R
 suppressMessages(library(lmerTest))     # lme4 + correct df and p-values for mixed models
 
 d <- read.csv("data/raw/yates.oats.csv")
 d$nitro <- factor(d$nitro)              # categorical, like C(nitro) in Python
 d$patch <- interaction(d$block, d$gen)  # 18 main plots (block + variety)
-contrasts(d$nitro) <- contr.sum(4)      # same as C(nitro, Sum) in Python
+print(d$patch)
 
 # 1. Naive: every cell independent (Python: smf.ols + anova_lm)
 m_ols <- lm(yield ~ block + gen * nitro, data = d)

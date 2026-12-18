@@ -10,7 +10,7 @@ exported to `data/raw/` by `scripts/export_agridat.R`.
 ## Layout
 
 - `setup/setup_vm.sh` – rebuilds the environment (Arch Linux, R, Python venv)
-- `scripts/` – numbered analysis scripts (Python, `# %%` cells) and R export/fit scripts
+- `scripts/NN_topic/` – one folder per case: analysis scripts (Python, `# %%` cells) and R export/fit scripts
 - `data/raw/` – exported CSVs
 - `figures/` – figures produced by the scripts
 
@@ -18,5 +18,5 @@ exported to `data/raw/` by `scripts/export_agridat.R`.
 
 ```
 bash setup/setup_vm.sh
-.venv/bin/python scripts/01_split_plot.py
+.venv/bin/python scripts/01_split_plot/oats.py
 ```

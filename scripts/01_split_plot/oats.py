@@ -2,7 +2,7 @@
 # Main plots: variety (gen, 3 levels), randomised within each of 6 blocks.
 # Sub-plots: nitrogen (nitro, 4 levels), randomised within each main plot.
 # 6 blocks x 3 main plots x 4 sub-plots = 72 sub-plots.
-# Run: .venv/bin/python scripts/01_split_plot.py
+# Run: .venv/bin/python scripts/01_split_plot/oats.py
 
 # %% Load
 import numpy as np

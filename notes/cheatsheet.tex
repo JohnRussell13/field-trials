@@ -1,0 +1,101 @@
+\documentclass[10pt]{extarticle}
+\usepackage[a4paper,margin=1.1cm]{geometry}
+\usepackage{multicol,booktabs,amsmath}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\setlength{\columnsep}{14pt}
+\newcommand{\h}[1]{\vspace{4pt}{\large\bfseries #1}\par\vspace{1pt}}
+\newcommand{\code}[1]{\texttt{#1}}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Field-trial design $\rightarrow$ mixed model: cheat sheet}\par\vspace{3pt}
+
+\begin{multicols}{2}
+
+\h{Pipeline}
+\textbf{1 Nelder} (describe) $\rightarrow$ \textbf{2 Hasse} (df per box) $\rightarrow$
+\textbf{3 Placement} (error df per test = skeleton ANOVA) $\rightarrow$ \textbf{4 Formula} (\code{lmer}).
+
+\h{1 Nelder}
+\textbf{Block structure}: the units. \code{/} = nested, \code{*} = crossed. Smallest unit = plot.\\
+\textbf{Treatment structure}: what you compare (\code{A}, \code{A*B}).\\
+\textbf{Assignment}: which treatment goes on which unit (from the \emph{protocol}, never the CSV).
+
+\smallskip
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Design & Block structure & Assigned \\
+\midrule
+CRD & plot & A$\to$plot\\
+RCBD & block/plot & A$\to$plot\\
+Latin square & row*col & A$\to$plot\\
+Incomplete block & rep/block/plot & A$\to$plot\\
+Split-plot & block/main/sub & A$\to$main, B$\to$sub\\
+Repeated meas. & block/plot/time & A$\to$plot\\
+Strip-plot & block/(rs*cs) & A$\to$rs, B$\to$cs\\
+Multi-site & site/block/plot & A$\to$plot, sites sampled\\
+\bottomrule
+\end{tabular}}
+
+\h{2 Hasse diagram}
+Box = unit type (with unit count). Lines: coarser above finer. Top \textbf{U} (1), bottom \textbf{plot} ($N$).\\
+Nested boxes get the full name (\code{env:rep}, not \code{rep}).\\
+Crossed boxes sit side by side; the box below subtracts both.\\
+\textbf{Sampled site/year $\times$ treatment} (\code{env:gen}) is drawn as a box too.\\[2pt]
+\fbox{$\text{df(box)} = \text{units} - \sum \text{df of \emph{every} box above}$}\quad Check: $\sum \text{df} = N$.
+
+\h{3 Placement (skeleton ANOVA)}
+Treatment $\to$ \textbf{highest box whose units each hold one level} (unique).\\
+Cost $=$ levels $-1$; interaction $=$ product of (levels $-1$).\\
+\fbox{error df $=$ df(box) $-$ costs placed there}\\
+Quick count: units $-1-$(levels$-1$)$-$(blocks$-1$).\\
+Precision for A depends on \# units of A's box, not \# data points.\\
+R check before harvest: \code{y <- rnorm(n)}; \code{summary(aov(y {\char`\~} A*B + Error(block/A)))}.
+
+\h{4 Formula (lme4)}
+(1) Every block-structure term $\to$ \code{(1|...)}, \textbf{except plot} ($=\varepsilon$).\\
+\quad \code{block/main/sub} $\to$ \code{(1|block) + (1|block:main)}\\
+\quad \code{row*col} $\to$ \code{(1|row) + (1|col)}\\
+(2) Treatment structure $\to$ fixed part (\code{A*B}).\\
+(3) Sampled grouping $\times$ treatment $\to$ \code{(1|site:A)}.\\
+Never \code{(1|block/A) + (1|block/B)}: duplicate \code{(1|block)}.
+
+\h{Reading formulas}
+\code{|} = ``varies by'', \code{:} = ``each combination of'', \code{A*B} = \code{A+B+A:B},
+\code{a/b} = \code{a + a:b}. \code{(x|B)}: slope of numeric $x$ varies by B.
+Factor with many levels: \code{(1|B)+(1|B:A)}, not \code{(A|B)}.
+
+\h{Fixed vs random}
+\textbf{Hard rules} (wrong choice = wrong answer):\\
+\textbullet\ what the trial tests $\to$ \textbf{fixed} to \emph{compare} them (vs control or pairwise, BLUE);\\ \quad \textbf{random} to \emph{select/predict} among them (BLUP), if enough levels\\
+\textbullet\ treatment assigned at a group's level $\to$ group \textbf{random}\\
+\textbullet\ sampled grouping $\times$ treatment $\to$ \textbf{random}\\
+\textbullet\ 1 data point per group $\to$ drop (it is $\varepsilon$)\\
+\textbf{Soft zone} (both valid): nuisance blocks holding all treatments $\to$
+few ($<\!\sim$5–10) fixed, many random; fit both if unsure.\\
+Never choose terms after seeing p-values (tuning).
+
+\h{EMS (why each test)}
+E[MS] of a box $= \sigma^2 + \sum$ over random boxes at/below it of (plots per unit)$\times\sigma^2_{\text{box}}$.
+Treatment $=$ its box's E[MS] $+$ (plots per level)$\times$effects. Test vs the box differing only by that effect.
+
+\h{BLUE vs BLUP}
+\textbf{BLUE}: gen fixed (\code{y {\char`\~} gen + \dots}) $\to$ ``what it did here''; tests vs control (efficacy).\\
+\textbf{BLUP}: gen random (\code{y {\char`\~} 1 + (1|gen) + \dots}) $\to$ ``what it will do''; pick the best (breeding).\\
+Each random term $=$ draw from $N(0,\sigma^2_x)$; \code{VarCorr(m)} prints them. Fixed terms: no $\sigma^2$.\\
+\fbox{$k_{\text{gen}} = \dfrac{\sigma^2_{\text{gen}}}{\sigma^2_{\text{gen}} + \sigma^2_{\text{env:gen}}/E + \sigma^2/(E R)}$}
+\quad $\text{BLUP} = \mu + k\,(\text{BLUE}-\mu)$\\
+Denominator $=$ var of observed variety means $=$ true $+$ suits these envs $+$ lucky plots.\\
+Which $\sigma^2$ in $k$: differs between levels $\to$ in, $/$ \# its draws per mean; shared by all levels (env, rep) $\to$ out.\\
+$k$ = heritability $H^2$. Balanced: $k = 1 - 1/F$ (F of gen). Large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.\\
+More envs raise $k$; more reps can't shrink $\sigma^2_{\text{env:gen}}/E$. Fewer envs for one variety $\to$ lower $k$.
+
+\h{Example: Sudan (omer.sorghum)}
+Block structure \code{env/rep/plot}, treatments \code{gen}, gen$\to$plot, envs sampled.\\
+Hasse: U 1 $|$ env 6$\to$5 $|$ env:rep 24$\to$18, env:gen 108$\to$102 $|$ plot 432$\to$306.\\
+gen $\to$ env:gen: $102-17=\mathbf{85}$.\\
+\code{yield {\char`\~} gen + (1|env/rep) + (1|env:gen)}\\
+$k = 1169/(1169 + 21343/6 + 24660/24) = 0.20$; G13: BLUE 620 $\to$ BLUP 521.
+
+\end{multicols}
+\end{document}
