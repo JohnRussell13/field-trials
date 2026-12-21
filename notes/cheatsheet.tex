@@ -330,17 +330,16 @@ C ANCOVA & \code{final\char`~trt+block+log(initial)}; $b$ \textbf{estimated}\\
 Fit C, check $b$: CI includes 1 $\to$ HT fine. $b<1$ (crowding / noisy start): HT over-credits high-start trts, over-blames low-start. Case 7: $b=0.57$; See2 HT 60\,\% vs C 46\,\%; Chl2 $-29$ vs $-4$\,\%. Noisy covariate biases only $b$, not the randomised trt comparison. Line bends? GAM: \code{gam(final\char`~trt+block+s(log(initial)), family=nb(), method="REML")} (mgcv); \code{edf}$\approx$1 = straight line is enough.
 \end{key}
 
-\h{Dose-response (4-parameter log-logistic)}
-Sigmoid in log dose (\code{drc}: \code{LL.4}): $y = c + \dfrac{d-c}{1+(\text{dose}/e)^b}$.
+\h{Dose-response}
+Sigmoid in log dose: $y = c + \dfrac{d-c}{1+(\text{dose}/e)^b}$.
 $d$ = untreated, $c$ = floor, $e$ = \textbf{ED50} (halfway $d\to c$), $b$ = steepness.
 \begin{itemize}[leftmargin=*,nosep]
-  \item Curve, not dose as factor: gives any dose (ED90 for a label), 4 numbers not 14 means. Factor ANOVA = lack-of-fit check (\code{modelFit}).
-  \item Share $d$ always (dose 0 is the same pots), $c$ by biology; test $b$ = parallel curves.
-  \item Absolute ED50 ($y=d/2$) $\ne$ relative unless $c=0$. In drc \code{type="absolute"} takes a $y$ value.
-  \item Design: each product must reach its floor; $\ge$2 doses inside the drop; noise shrinks with mean $\to$ Box-Cox.
+  \item Curve, not dose as factor: gives any dose (e.g.\ ED90 for a label), a few parameters instead of one mean per dose.
+  \item Share $d$ (dose 0 is the same pots); $c$ by biology; test $b$ = parallel curves.
+  \item Design: each product must reach its floor; $\ge$2 doses inside the drop.
 \end{itemize}
 \begin{key}\small
-$\log \text{ED}_p = \log e + \tfrac1b\,\text{logit}\,p$: different $b$ $\to$ potency ratio \textbf{depends on $p$}. Case 8: ED50 bentazone 28.6 vs glyphosate 66.9; ratio 0.69 / 0.43 / 0.26 at 10 / 50 / 90\,\%. Quote it at the level that matters (ED90).
+$\log \text{ED}_p = \log e + \tfrac1b\,\text{logit}\,p$: different $b$ $\to$ potency ratio \textbf{depends on $p$}. Quote it at the level that matters (ED90), not just ED50.
 \end{key}
 
 
