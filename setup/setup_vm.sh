@@ -11,7 +11,8 @@ sudo pacman -Syu --needed --noconfirm r gcc-fortran cmake
 # 2. R user library
 mkdir -p ~/R/library
 grep -q '^R_LIBS_USER=' ~/.Renviron 2>/dev/null || echo 'R_LIBS_USER=~/R/library' >> ~/.Renviron
-Rscript -e 'install.packages(c("agridat","lme4","lmerTest","pbkrtest","drc","emmeans"),
+Rscript -e 'install.packages(c("agridat","lme4","lmerTest","pbkrtest","drc","emmeans",
+                               "metafor","ordinal","MCMCglmm"),
                              lib = Sys.getenv("R_LIBS_USER"),
                              repos = "https://cloud.r-project.org",
                              Ncpus = parallel::detectCores())'

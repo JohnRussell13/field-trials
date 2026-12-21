@@ -1,0 +1,127 @@
+\documentclass[10pt]{extarticle}
+\usepackage[a4paper,margin=1.1cm]{geometry}
+\usepackage{multicol,booktabs,amsmath,enumitem}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\setlength{\columnsep}{14pt}
+\setlist{nosep,leftmargin=12pt}
+\newcommand{\st}[2]{\vspace{5pt}{\large\bfseries #1\quad #2}\par\vspace{1pt}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\warn}[1]{\textbf{Trap:} #1}
+\pagestyle{empty}\sloppy
+\begin{document}
+{\Large\bfseries Analysing a field trial: step by step}\par
+{\small Model first; tests come out of the fitted model. Companion to \code{cheatsheet.pdf}.}\par\vspace{3pt}
+
+\begin{multicols}{2}
+
+\st{0}{Understand the trial (before any code)}
+\begin{itemize}
+\item What was tested? What is \textbf{one row}? What was measured, on what unit?
+\item The \textbf{question}: each vs control? all pairs? pick the best / predict? $\to$ decides BLUE vs BLUP (step 6).
+\item Layout from the \textbf{protocol}, never guessed from the CSV.
+\end{itemize}
+
+\st{1}{Look at the data}
+\begin{itemize}
+\item \code{str(d)}; make factors: \code{d\$x <- factor(d\$x)}.
+\item Balance: \code{table(d\$trt, d\$block)} (missing cells? replicates per cell?).
+\item Means and spread per group: \code{tapply(y, g, mean)}, \code{tapply(y, g, sd)}. SD grows with mean? $\to$ steps 5, 8.
+\item Picture: field map, or means per trt $\times$ site.
+\end{itemize}
+
+\st{2}{Nelder: describe the design}
+\begin{itemize}
+\item \textbf{Block structure} (physical units): \code{/} nested, \code{*} crossed. E.g. \code{site/block/plot}, \code{block/plot/vine/shoot}.
+\item \textbf{Treatment structure}: \code{trt}, \code{A*B}.
+\item \textbf{Assignment}: which unit got the treatment (\code{trt}$\to$\code{plot}).
+\item Sites / years \textbf{sampled}? Note it.
+\end{itemize}
+
+\st{3}{Hasse: boxes and df}
+\begin{itemize}
+\item Boxes $=$ physical units $+$ \textbf{sampled site $\times$ treatment} (draw it first!).
+\item $\text{df(box)} = \text{units} - \sum$ df of every box above. Check $\sum \text{df} = N$.
+\end{itemize}
+
+\st{4}{Placement: the error term}
+\begin{itemize}
+\item Treatment $\to$ highest box whose units each hold \textbf{one} level.
+\item Error df $=$ df(box) $-$ (levels $-1$). That box is the treatment's error.
+\item \warn{testing vs plot/shoot when the box is plot / site:trt = pseudo-replication (p too small).}
+\end{itemize}
+
+\st{5}{Outcome $\to$ family}
+\begin{itemize}
+\item continuous $\to$ gaussian; $k$ of $n$ $\to$ binomial (\code{cbind(k, n-k)}); counts $\to$ Poisson / neg.\ binomial; \% without $n$ $\to$ beta; skewed positive $\to$ Gamma / log; scores $\to$ ordinal.
+\item Poisson/NB only for counts of discrete things (unit-free).
+\item \warn{\code{lmer} on a ratio: pooled $\sigma$, negative CIs, ignores $n$, wrong scale (grapes).}
+\end{itemize}
+
+\st{6}{Fixed or random}
+\begin{itemize}
+\item Treatment: fixed to \textbf{compare} (BLUE); random to \textbf{select / predict} (BLUP), if enough levels.
+\item Group that got the treatment (main plot, plot) $\to$ random.
+\item Sampled site $\times$ trt $\to$ random. Site itself: random.
+\item 1 data point per group $\to$ drop (it is $\varepsilon$).
+\item Nuisance blocks with all trts: $<$5--10 levels fixed, else random.
+\item Decide \textbf{before} fitting; never after seeing p.
+\end{itemize}
+
+\st{7}{Formula and function}
+\begin{itemize}
+\item Every block-structure term $\to$ \code{(1|...)} except the smallest unit. Treatment structure $\to$ fixed.
+\item Simplest function that fits the \emph{model}: \code{lm} $\to$ \code{lmer} $\to$ \code{glmer} $\to$ \code{glmmTMB}. Never simplify the model to fit a tool.
+\end{itemize}
+{\small
+\code{y {\char`\~} trt + (1|block)} \hfill RCBD\\
+\code{y {\char`\~} A*B + (1|block) + (1|block:A)} \hfill split-plot\\
+\code{y {\char`\~} trt + (1|site/block) + (1|site:trt)} \hfill multi-site\\
+\code{cbind(k,n-k) {\char`\~} trt + block + (1|block:trt) + \dots}\\
+\quad \code{family = binomial} \hfill incidence}
+
+\st{8}{Many sites: one or two stages?}
+\begin{itemize}
+\item Noise differs a lot between sites (step 1 SDs)? One-stage assumes one $\sigma^2$.
+\item \textbf{Two-stage}: stage 1 per site \code{lm(y {\char`\~} trt + block)} $\to$ means $+$ SE; stage 2 \code{rma.mv(mean {\char`\~} trt, V = se\^{}2, random = list({\char`\~}1|site, {\char`\~}1|site:trt))}.
+\item Or one-stage with \code{glmmTMB(..., dispformula = {\char`\~}site)}.
+\item \warn{\code{lmer(..., weights = 1/se\^{}2)}: ignores site:trt noise, p far too small.}
+\end{itemize}
+
+\st{9}{Fit, then check}
+\begin{itemize}
+\item \textbf{Singular fit} (a variance $=0$): keep the term if the design has it.
+\item \textbf{Convergence warnings}: rescale $y$, simplify only non-design terms, try another optimizer.
+\item \textbf{Gaussian}: residuals vs fitted; \code{tapply(resid(m), g, sd)} similar?
+\item \textbf{GLMM}: dispersion $\sum r_P^2/\text{df}_{res} \approx 1$; $>1$ $\to$ overdispersion $\to$ beta-binomial / NB / obs-level RE. Or DHARMa.
+\item Know what a check \emph{should} show; if it doesn't, verify by hand or simulation (glmmTMB betabinomial Pearson residuals are unscaled).
+\end{itemize}
+
+\st{10}{Test the terms}
+\begin{itemize}
+\item \code{lmer}: \code{anova(m, ddf = "Kenward-Roger")}
+\item \code{glmer} / \code{glmmTMB}: \code{car::Anova(m)}
+\item Random terms: \code{ranova(m)}, halve p. Variances: \code{VarCorr(m)}.
+\item F $\approx 1$: no signal beyond noise. Report F, df, p.
+\end{itemize}
+
+\st{11}{Ask the questions (emmeans)}
+\begin{itemize}
+\item \code{e <- emmeans(m, {\char`\~}trt, type = "response")}
+\item vs control: \code{contrast(e, "trt.vs.ctrl", ref = 1)} (Dunnett; always set \code{ref}).
+\item all pairs: \code{pairs(e)} / \code{pwpm(e)} (Tukey). LSD only for 1--2 planned comparisons.
+\item Efficacy (Abbott) with CI:\\ \code{confint(contrast(regrid(e, transform = "log"), "trt.vs.ctrl", ref = 1))}; efficacy $=1-$ratio, CI flips.
+\item Selection: BLUPs \code{ranef(m)}, $k = \sigma^2_g/(\sigma^2_g + \sigma^2_{ge}/E + \sigma^2/(ER))$.
+\item \warn{judging differences by overlapping CIs of means; odds ratio $\neq$ Abbott ratio.}
+\end{itemize}
+
+\st{12}{Report}
+\begin{itemize}
+\item Effects in real units / \% efficacy, with CI; not p alone.
+\item State the error term and df; z-tests (\code{df = Inf}) with few units are optimistic.
+\item Tiny p $\neq$ big effect; large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.
+\item Not significant $\neq$ no difference: say what the design could detect.
+\item Variance components guide the next trial: big site:trt $\to$ more sites, not reps.
+\end{itemize}
+
+\end{multicols}
+\end{document}

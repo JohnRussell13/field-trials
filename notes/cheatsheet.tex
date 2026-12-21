@@ -1,26 +1,56 @@
 \documentclass[10pt]{extarticle}
-\usepackage[a4paper,margin=1.1cm]{geometry}
-\usepackage{multicol,booktabs,amsmath}
+\usepackage[a4paper,margin=0.85cm]{geometry}
+\usepackage{multicol,booktabs,amsmath,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
 \setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
-\setlength{\columnsep}{14pt}
-\newcommand{\h}[1]{\vspace{4pt}{\large\bfseries #1}\par\vspace{1pt}}
-\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\columnsep}{16pt}
+\setlength{\columnseprule}{0.3pt}\def\columnseprulecolor{\color{black!20}}
+\raggedcolumns
+\setlist{nosep,leftmargin=1.1em,topsep=1pt}
 \pagestyle{empty}
+
+\definecolor{main}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{EAF1F8}
+\definecolor{warn}{HTML}{FBEAEA}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\textcolor{main}{\textbf{random}}}
+\newcommand{\F}{\textcolor{BrickRed}{\textbf{fixed}}}
+
+% chapter bar
+\newcommand{\chapter}[1]{%
+  \begin{tcolorbox}[colback=main,colframe=main,coltext=white,boxrule=0pt,arc=2pt,
+    left=6pt,top=3pt,bottom=3pt]{\Large\bfseries #1}\end{tcolorbox}\vspace{-2pt}}
+% numbered step header
+\newcommand{\step}[2]{\vspace{5pt}%
+  {\color{main}\large\bfseries\colorbox{main}{\textcolor{white}{\,#1\,}}\ #2}\par
+  {\color{main}\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
+% plain section header
+\newcommand{\h}[1]{\vspace{5pt}{\color{main}\large\bfseries #1}\par
+  {\color{main}\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
+% key-rule box and warning box
+\newtcolorbox{key}{colback=soft,colframe=main!60,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+\newtcolorbox{trap}{colback=warn,colframe=BrickRed!60,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+
 \begin{document}
-{\Large\bfseries Field-trial design $\rightarrow$ mixed model: cheat sheet}\par\vspace{3pt}
 
-\begin{multicols}{2}
+%======================================================================
+\chapter{1 \quad Model building: design $\rightarrow$ mixed model}
 
-\h{Pipeline}
-\textbf{1 Nelder} (describe) $\rightarrow$ \textbf{2 Hasse} (df per box) $\rightarrow$
-\textbf{3 Placement} (error df per test = skeleton ANOVA) $\rightarrow$ \textbf{4 Formula} (\code{lmer}).
+{\small\textbf{Pipeline:}\
+\colorbox{soft}{1 Nelder} $\rightarrow$ \colorbox{soft}{2 Hasse} $\rightarrow$
+\colorbox{soft}{3 Placement} $\rightarrow$ \colorbox{soft}{4 Fixed or random} $\rightarrow$
+\colorbox{soft}{5 Formula} $\rightarrow$ fit (\code{lmer})}
 
-\h{1 Nelder}
-\textbf{Block structure}: the units. \code{/} = nested, \code{*} = crossed. Smallest unit = plot.\\
-\textbf{Treatment structure}: what you compare (\code{A}, \code{A*B}).\\
-\textbf{Assignment}: which treatment goes on which unit (from the \emph{protocol}, never the CSV).
+\begin{multicols}{2}\raggedright
 
-\smallskip
+\step{1}{Nelder: describe the trial}
+\begin{itemize}
+  \item \textbf{Block structure} = the units. \code{/} nested, \code{*} crossed. Smallest unit = plot.
+  \item \textbf{Treatment structure} = what you compare (\code{A}, \code{A*B}).
+  \item \textbf{Assignment} = which treatment goes on which unit. From the \emph{protocol}, never the CSV.
+\end{itemize}
 {\small
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -33,69 +63,291 @@ Incomplete block & rep/block/plot & A$\to$plot\\
 Split-plot & block/main/sub & A$\to$main, B$\to$sub\\
 Repeated meas. & block/plot/time & A$\to$plot\\
 Strip-plot & block/(rs*cs) & A$\to$rs, B$\to$cs\\
-Multi-site & site/block/plot & A$\to$plot, sites sampled\\
+Multi-site (MET) & site/block/plot & A$\to$plot, sites sampled\\
 \bottomrule
 \end{tabular}}
 
-\h{2 Hasse diagram}
-Box = unit type (with unit count). Lines: coarser above finer. Top \textbf{U} (1), bottom \textbf{plot} ($N$).\\
-Nested boxes get the full name (\code{env:rep}, not \code{rep}).\\
-Crossed boxes sit side by side; the box below subtracts both.\\
-\textbf{Sampled site/year $\times$ treatment} (\code{env:gen}) is drawn as a box too.\\[2pt]
-\fbox{$\text{df(box)} = \text{units} - \sum \text{df of \emph{every} box above}$}\quad Check: $\sum \text{df} = N$.
+{\small Words: \emph{unit} = got ONE treatment level; trial \emph{block} = holds ALL levels;
+Nelder's \emph{block structure} = all boxes (not only trial blocks).}
 
-\h{3 Placement (skeleton ANOVA)}
-Treatment $\to$ \textbf{highest box whose units each hold one level} (unique).\\
-Cost $=$ levels $-1$; interaction $=$ product of (levels $-1$).\\
-\fbox{error df $=$ df(box) $-$ costs placed there}\\
-Quick count: units $-1-$(levels$-1$)$-$(blocks$-1$).\\
-Precision for A depends on \# units of A's box, not \# data points.\\
-R check before harvest: \code{y <- rnorm(n)}; \code{summary(aov(y {\char`\~} A*B + Error(block/A)))}.
+\step{2}{Hasse: draw the boxes}
+\begin{enumerate}
+  \item \textbf{Physical boxes}: every layout grouping (block, row, col, main plot, plot).
+  \item \textbf{Missing non-physical box?} For each treatment: sampled grouping $\times$ trt (\code{env:gen}).
+        Only if you generalize to new envs. Invisible in the field.
+  \item \textbf{Treatments are never boxes}: they are \emph{placed} in one (step 3).
+\end{enumerate}
+\begin{itemize}
+  \item Top \textbf{U} (1 unit), bottom \textbf{plot} ($N$). Coarser above finer.
+  \item Nested boxes get the full name (\code{env:rep}, not \code{rep}). Crossed boxes sit side by side.
+\end{itemize}
+\begin{key}
+$\text{df(box)} = \text{units} - \sum \text{df of \emph{every} box above}$\\ check: $\sum\text{df} = N$
+\end{key}
 
-\h{4 Formula (lme4)}
-(1) Every block-structure term $\to$ \code{(1|...)}, \textbf{except plot} ($=\varepsilon$).\\
-\quad \code{block/main/sub} $\to$ \code{(1|block) + (1|block:main)}\\
-\quad \code{row*col} $\to$ \code{(1|row) + (1|col)}\\
-(2) Treatment structure $\to$ fixed part (\code{A*B}).\\
-(3) Sampled grouping $\times$ treatment $\to$ \code{(1|site:A)}.\\
-Never \code{(1|block/A) + (1|block/B)}: duplicate \code{(1|block)}.
+\step{3}{Placement (skeleton ANOVA)}
+\begin{itemize}
+  \item Treatment $\to$ \textbf{highest box whose units each hold one level} (unique).
+  \item Cost = levels $-1$; interaction = product of (levels $-1$).
+  \item Precision for A depends on \# units of A's box, not \# data points.
+\end{itemize}
+\begin{key}
+error df of A $=$ df(A's box) $-$ costs placed there
+\end{key}
+{\small Quick count: units $-1-$(levels$-1$)$-$(blocks$-1$).
+Check before harvest: \code{y <- rnorm(n)}; \code{summary(aov(y {\char`\~} A*B + Error(block/A)))}.}
 
-\h{Reading formulas}
-\code{|} = ``varies by'', \code{:} = ``each combination of'', \code{A*B} = \code{A+B+A:B},
-\code{a/b} = \code{a + a:b}. \code{(x|B)}: slope of numeric $x$ varies by B.
-Factor with many levels: \code{(1|B)+(1|B:A)}, not \code{(A|B)}.
+\columnbreak
+\step{4}{Fixed or random}
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{2.7cm}>{\raggedright}X l@{}}
+\toprule
+Hasse box & Example & Rule\\
+\midrule
+treatment placed in it & main plot, plot w/ subsamples, \code{env:gen} & \R\\
+below a trt's box & vine inside a grape plot & \R$^{*}$\\
+above (holds several levels) & complete / incomplete block, env & soft$^{\dagger}$\\
+U / plot & & not written$^{\ddagger}$\\
+\midrule
+\textbf{Treatment} & compare (vs control, pairs) $\to$ BLUE & \F\\
+ & select / predict, enough levels $\to$ BLUP & \R\\
+\textbf{Numeric} trt & dose: average slope & \F$^{\S}$\\
+\bottomrule
+\end{tabularx}}
+{\footnotesize
+$^{*}$ fixed vine dummies absorb plot and trt: trt not estimable.\\
+$^{\dagger}$ few ($<\!\sim$5--10) fixed, many random; fit both if unsure. Incomplete blocks: random preferred (recovers inter-block info).\\
+$^{\ddagger}$ they ARE in the model, just not in the formula: U = intercept, plot = $\varepsilon$.\\
+$^{\S}$ always fixed; optionally \emph{plus} \code{(dose|B)}, see step 5.}
 
-\h{Fixed vs random}
-\textbf{Hard rules} (wrong choice = wrong answer):\\
-\textbullet\ what the trial tests $\to$ \textbf{fixed} to \emph{compare} them (vs control or pairwise, BLUE);\\ \quad \textbf{random} to \emph{select/predict} among them (BLUP), if enough levels\\
-\textbullet\ treatment assigned at a group's level $\to$ group \textbf{random}\\
-\textbullet\ sampled grouping $\times$ treatment $\to$ \textbf{random}\\
-\textbullet\ 1 data point per group $\to$ drop (it is $\varepsilon$)\\
-\textbf{Soft zone} (both valid): nuisance blocks holding all treatments $\to$
-few ($<\!\sim$5–10) fixed, many random; fit both if unsure.\\
-Never choose terms after seeing p-values (tuning).
+\begin{trap}
+\small\textbf{\code{env:gen} box is optional, a main plot is not.} Drop \code{env:gen} only if the claim is
+\emph{these envs only} (envs = chosen conditions, or just 2--3): then env fixed, gen tested vs plot.
+Industry: almost always keep it.\\
+\textbf{Env fixed, 2 reasons:} (a) few envs (soft) $\to$ \code{env:gen} stays random, gen test unchanged
+(Sudan F(17,85)=1.26 both ways); (b) claim = these envs only $\to$ \code{env:gen} fixed (\code{gen*env}), gen vs plot (F(17,306)=5.60).\\
+Never choose terms after seeing p-values.
+\end{trap}
 
-\h{EMS (why each test)}
-E[MS] of a box $= \sigma^2 + \sum$ over random boxes at/below it of (plots per unit)$\times\sigma^2_{\text{box}}$.
-Treatment $=$ its box's E[MS] $+$ (plots per level)$\times$effects. Test vs the box differing only by that effect.
+\step{5}{Formula (lme4)}
+\begin{itemize}
+  \item Random boxes $\to$ \code{(1|...)}: \code{block/main} $\to$ \code{(1|block) + (1|block:main)};
+        \code{row*col} $\to$ \code{(1|row) + (1|col)}; \code{(1|site:A)}.
+  \item Treatment structure $\to$ fixed part (\code{A*B}).
+  \item Never \code{(1|block/A) + (1|block/B)}: duplicates \code{(1|block)}.
+\end{itemize}
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Syntax & Means\\
+\midrule
+\code{(1|B)} & intercept varies by B\\
+\code{A:B} & each combination of A and B\\
+\code{A*B} & \code{A + B + A:B}\\
+\code{a/b} & \code{a + a:b}\\
+\bottomrule
+\end{tabular}}\\
+
+\textbf{Random slopes \code{(dose|B)}} (numeric treatment)
+\begin{key}\small
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{dose} is always \F: the average slope.
+  \item \textbf{plus \code{(dose|B)}} if B = sampled random box \textbf{above} where dose was placed,
+        $\ge$5--10 B units, $\ge$3 doses each. Includes \code{(1|B)}: don't add it again.
+  \item \textbf{fit fails}: \code{(dose|B)} $\to$ \code{(dose||B)} (no correlation) $\to$ \code{(1|B)} = old algorithm.
+  \item \textbf{factor} trt: \code{(1|B:A)}, not \code{(A|B)}: that needs one $\sigma^2$ per level + all correlations
+        (18 gen: 171 par.), rarely fits; \code{(1|B:A)} says the same with one $\sigma^2$.
+\end{enumerate}
+\end{key}
+
+\end{multicols}
+
+%======================================================================
+\newpage
+\chapter{2 \quad After fitting: tests, means, BLUE vs BLUP}
+\begin{tcolorbox}[colback=soft,colframe=main!60,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  title={\bfseries Worked example (chapter 1): Sudan sorghum},colbacktitle=main!80,fonttitle=\small]
+\small
+\begin{minipage}[c]{0.42\linewidth}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccc}
+ & U\,1 [1] & \\
+ & $\downarrow$ & \\
+ & env\,6 [5] & \\
+ $\swarrow$ & & $\searrow$\\
+ env:rep\,24 [18] & & env:gen\,108 [102]\\
+ $\searrow$ & & $\swarrow$\\
+ & plot\,432 [306] &
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}
+\textbf{1 Nelder}: \code{env/rep/plot}; treatments \code{gen} (18); gen$\to$plot; envs sampled.\\
+\textbf{2 Hasse}: left. \code{env:gen} = missing non-physical box (envs sampled).\\
+\textbf{3 Place}: gen in \code{env:gen} $\Rightarrow$ error df $102-17=\mathbf{85}$.\\
+\textbf{4 Fixed/random}: \code{env:rep}, \code{env:gen} random; env soft; gen fixed (compare).\\
+\textbf{5 Formula}: \code{y {\char`\~} gen + (1|env/rep) + (1|env:gen)}
+\end{minipage}
+\end{tcolorbox}
+\begin{multicols}{2}\raggedright
+
+\h{Comparing treatments}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & When\\
+\midrule
+LSD & plain $t$, pooled $\sigma$; 1--2 comparisons fixed \emph{before} the data, or after a significant F with 3 trts\\
+Tukey & all pairs\\
+Dunnett & each vs control (always pass \code{ref=}!)\\
+BH & many tests; controls the false-discovery share\\
+\bottomrule
+\end{tabularx}}
+\begin{trap}\small
+\textbf{Sampled sites}: product's error $=$ \code{site:product} (its box), never plot. Fixed sites $\to$ plot.
+\end{trap}
+
+\h{EMS: why each test uses its error}
+\begin{key}\small
+E[MS](box) $= \sigma^2\ +$ for every random box at/below it:\\ \quad (plots per unit) $\times\ \sigma^2_{\text{box}}$\\[2pt]
+E[MS](trt) $=$ its box's E[MS] $+$ (plots per level)$\times$effects
+\end{key}
+{\small Test a term vs the box whose E[MS] differs only by that term's effect.}
+
+\begin{trap}\small
+\textbf{Data traps.}
+\textbf{Simpson}: a confounder is missing from the model $\to$ add it (e.g.\ site).\\
+\textbf{Berkson}: rows were filtered $\to$ get the data from before the filter; stack the stage tables (\code{rbind}) into one model.
+\end{trap}
+
+\columnbreak
 
 \h{BLUE vs BLUP}
-\textbf{BLUE}: gen fixed (\code{y {\char`\~} gen + \dots}) $\to$ ``what it did here''; tests vs control (efficacy).\\
-\textbf{BLUP}: gen random (\code{y {\char`\~} 1 + (1|gen) + \dots}) $\to$ ``what it will do''; pick the best (breeding).\\
-Each random term $=$ draw from $N(0,\sigma^2_x)$; \code{VarCorr(m)} prints them. Fixed terms: no $\sigma^2$.\\
-\fbox{$k_{\text{gen}} = \dfrac{\sigma^2_{\text{gen}}}{\sigma^2_{\text{gen}} + \sigma^2_{\text{env:gen}}/E + \sigma^2/(E R)}$}
-\quad $\text{BLUP} = \mu + k\,(\text{BLUE}-\mu)$\\
-Denominator $=$ var of observed variety means $=$ true $+$ suits these envs $+$ lucky plots.\\
-Which $\sigma^2$ in $k$: differs between levels $\to$ in, $/$ \# its draws per mean; shared by all levels (env, rep) $\to$ out.\\
-$k$ = heritability $H^2$. Balanced: $k = 1 - 1/F$ (F of gen). Large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.\\
-More envs raise $k$; more reps can't shrink $\sigma^2_{\text{env:gen}}/E$. Fewer envs for one variety $\to$ lower $k$.
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{BLUE} & gen fixed, \code{y {\char`\~} gen + \dots}: ``what it did here''; tests vs control (efficacy)\\
+\textbf{BLUP} & gen random, \code{y {\char`\~} 1 + (1|gen) + \dots}: ``what it will do''; pick the best (breeding)\\
+\bottomrule
+\end{tabularx}}
+{\small Each random term = draws from $N(0,\sigma^2_x)$; \code{VarCorr(m)} prints them. Fixed terms: no $\sigma^2$.}
+\begin{key}\centering
+$k_{\text{gen}} = \dfrac{\sigma^2_{\text{gen}}}{\sigma^2_{\text{gen}} + \sigma^2_{\text{env:gen}}/E + \sigma^2/(E R)}$
+\\[2pt] $\text{BLUP} = \mu + k\,(\text{BLUE}-\mu)$
+\end{key}
+\begin{itemize}\small
+  \item Denominator = var of observed variety means = true + suits these envs + lucky plots.
+  \item Which $\sigma^2$ go in: differs between levels $\to$ in, $/$ \# its draws per mean; shared by all levels (env, rep) $\to$ out.
+  \item $k$ = \textbf{heritability} $H^2$ (broad-sense, variety-mean basis; shrinkage factor). Exact only if balanced. Balanced: $k = 1 - 1/F$.
+  \item Large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.
+  \item More envs raise $k$; more reps can't shrink $\sigma^2_{\text{env:gen}}/E$.
+\end{itemize}
+{\small Sudan: $k = 1169/(1169 + 21343/6 + 24660/24) = 0.20$; G13: BLUE 620 $\to$ BLUP 521.}
 
-\h{Example: Sudan (omer.sorghum)}
-Block structure \code{env/rep/plot}, treatments \code{gen}, gen$\to$plot, envs sampled.\\
-Hasse: U 1 $|$ env 6$\to$5 $|$ env:rep 24$\to$18, env:gen 108$\to$102 $|$ plot 432$\to$306.\\
-gen $\to$ env:gen: $102-17=\mathbf{85}$.\\
-\code{yield {\char`\~} gen + (1|env/rep) + (1|env:gen)}\\
-$k = 1169/(1169 + 21343/6 + 24660/24) = 0.20$; G13: BLUE 620 $\to$ BLUP 521.
+\end{multicols}
+
+%======================================================================
+\chapter{3 \quad Efficacy and disease outcomes}
+\begin{multicols}{2}\raggedright
+
+\h{Outcome $\to$ family}
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Outcome & Family & R \\
+\midrule
+continuous (yield, height) & gaussian & \code{lmer}\\
+$k$ of $n$ (incidence) & binomial & \code{glmer}\\
+count, no limit (insects) & Poisson & \code{glmer}\\
+\quad overdispersed (usual) & neg.\ binomial & \code{glmmTMB}\\
+\% no count (severity) & beta $(0,1)$ & \code{glmmTMB}\\
+positive, skewed (biomass) & Gamma / log $y$ & \code{glmer}\\
+ordered score / visual \% classes & cumulative logit & \code{clmm}\\
+\bottomrule
+\end{tabular}}
+\begin{itemize}\small
+  \item Family = distribution of $y$ given fixed \emph{and} random effects, + link (scale of coefs).
+  \item Random effects stay normal on the link scale.
+  \item Poisson/NB only for counts of discrete things (unit-free).
+  \item \textbf{Check \code{unique(y)} first}: few values (0, 1, 10, 20\,\%\dots) = visual class scale $\to$ \code{factor(y, ordered=TRUE)} + \code{clmm}. \textbf{0s / 1s in a \%}: beta needs $(0,1)$ open; \code{ordbeta} (glmmTMB) covers $[0,1]$, one effect per trt; hurdle = binomial (any disease?) + beta (how much?); squeeze to $(0,1)$ = old school, avoid.
+  \item \textbf{Censored}: 0 = below detection (true value $>0$). Each plot = interval: observed $[y,y]$, zero $(-\infty,\text{limit}]$. \code{MCMCglmm(cbind(lo,hi)\char`\~1, random=\char`\~gen+\dots, family="cengaussian")} (lme4/glmmTMB can't).
+  \item \textbf{Pick}: ordbeta = 0s same process as small values; censored = 0s are rounded down; hurdle = ``infected at all?'' is its own question; class data $\to$ \code{clmm}.
+  \item Syntax: binomial \code{cbind(k, n-k)}; NB \code{nbinom2}; beta \code{beta\_family};
+        Gamma \code{Gamma(link="log")}; \code{clmm} from \code{ordinal}.
+\end{itemize}
+
+
+
+\end{multicols}
+
+%======================================================================
+\newpage
+\chapter{R toolbox}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Function & Pkg & Use \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fit}}\\
+\code{lm} & base & all fixed, normal (stage 1)\\
+\code{lmer} & lme4/lmerTest & + random terms, normal\\
+\code{glmer} & lme4 & + family (binomial, Poisson)\\
+\code{glmmTMB} & glmmTMB & NB, beta, \code{dispformula=\char`\~env}\\
+\code{rma.mv} & metafor & estimates with known SE (\code{V=se\^{}2})\\
+\code{drm} & drc & dose-response, ED50\\
+\code{clmm} & ordinal & ordered scores\\
+\code{MCMCglmm} & MCMCglmm & censored mixed model (Bayesian)\\
+\multicolumn{3}{@{}l}{\emph{Inspect / test terms}}\\
+\code{anova(m)} & lmerTest & F per fixed term (KR df)\\
+\code{ranova(m)} & lmerTest & LRT per random term (halve p)\\
+\code{update(m,.\char`\~.-X)} & stats & drop a term\\
+\code{anova(m0, m)} & stats & LRT, nested fits (random: halve p)\\
+\multicolumn{3}{@{}l}{\quad lmer LRT: random $\to$ REML (\code{refit=FALSE}); fixed $\to$ ML}\\
+\code{Anova(m)} & car & tests with p for \code{glmer}\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Function & Pkg & Use \\
+\midrule
+\code{VarCorr(m)} & lme4 & $\sigma^2$ per term\\
+\code{fixef}/\code{ranef} & lme4 & fixed coefs / BLUPs\\
+\code{simulateResid.} & DHARMa & GLMM residuals\\
+\multicolumn{3}{@{}l}{\emph{Means and comparisons (use the fitted model)}}\\
+\code{emmeans(m, \char`\~trt)} & emmeans & model mean per trt\\
+\quad \code{type="response"} & & back from link scale\\
+\code{pairs} / \code{pwpm} & emmeans & pairs (Tukey) / matrix\\
+\code{contrast(e,"trt.vs.ctrl",ref=)} & emmeans & Dunnett vs control\\
+\code{regrid(e,transform="log")} & emmeans & ratios of $p$ (Abbott)\\
+\code{confint} & emmeans & CIs, not tests\\
+\code{cld} & multcomp & letters (a, ab, b)\\
+\bottomrule
+\end{tabular}
+\end{minipage}}
+
+\vspace{6pt}
+\begin{multicols}{2}\raggedright
+\h{Classic tests are special models}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Test & Model \\
+\midrule
+one- / two-sample t & \code{lm(y\char`\~1)} / \code{lm(y\char`\~g)}\\
+Welch t & \code{glmmTMB(..., dispformula=\char`\~g)}\\
+paired t, RM ANOVA & \code{lmer(y\char`\~t + (1|person))}\\
+1-/2-way ANOVA, ANCOVA & \code{lm(y\char`\~A*B + x)} + \code{anova}\\
+ANOVA w/ blocks (RCBD) & \code{lmer(y\char`\~trt + (1|block))}\\
+trend over ordered groups & numeric dose, or poly contrast\\
+binomial / 2-prop / $\chi^2$ & \code{glm(cbind(k,n-k)\char`\~g, binomial)}\\
+CMH (stratified $2\times2$) & same + stratum (block)\\
+McNemar / Cochran's Q & \code{glmer(..., (1|person), binomial)}\\
+Cochran--Armitage & binomial with numeric dose\\
+\bottomrule
+\end{tabular}}\\
+{\small Field trials: use the model, not the named test. Rank tests (Kruskal, Friedman) can't do split-plot / sites and give no effect sizes.}
 
 \end{multicols}
 \end{document}

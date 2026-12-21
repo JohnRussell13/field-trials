@@ -8,3 +8,6 @@ cv-master-profile.md
 __pycache__/
 .Rhistory
 .RData
+# latex build
+*.aux
+*.log
