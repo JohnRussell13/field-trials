@@ -308,6 +308,27 @@ S-curve & AUDPC, or fit a curve per plot ($t_{50}$, rate) then \code{(1|gen)}\\
 \end{tabularx}}
 {\small Straight? plot vs real days; \code{tapply(resid(m), day, mean)} $\approx 0$ (a wave = curved); \code{anova(m, update(m, .\char`~.+I(day\char`^2)))}.}
 
+\h{Efficacy vs untreated check}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Abbott & $1 - T_a/C_a$: after only; unfair if plots start unequal\\
+Henderson--Tilton & $1 - \dfrac{T_a C_b}{T_b C_a}$: before counts, assumes growth $\propto$ start\\
+\bottomrule
+\end{tabularx}}
+Model it on the log scale (kills fractions, grows by factors), NB GLMM; efficacy $= 1 - e^{\beta_{trt}}$ with CI:
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+A long & \code{count\char`~trt*time+block+(1|plot)}; \code{trt:time} = HT, $b=1$\\
+B offset & \code{final\char`~trt+block+offset(log(initial))}; HT, $b=1$ fixed\\
+C ANCOVA & \code{final\char`~trt+block+log(initial)}; $b$ \textbf{estimated}\\
+\bottomrule
+\end{tabularx}}
+\begin{key}\small
+Fit C, check $b$: CI includes 1 $\to$ HT fine. $b<1$ (crowding / noisy start): HT over-credits high-start trts, over-blames low-start. Case 7: $b=0.57$; See2 HT 60\,\% vs C 46\,\%; Chl2 $-29$ vs $-4$\,\%. Noisy covariate biases only $b$, not the randomised trt comparison.
+\end{key}
+
 
 
 \end{multicols}

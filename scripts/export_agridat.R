@@ -6,7 +6,8 @@ sets <- c("yates.oats", "mcconway.turnip", "goulden.latin",
           "gomez.multilocsplitplot", "durban.splitplot",
           "hughes.grapes", "acorsi.grayleafspot",
           "omer.sorghum",   # replaces gomez for multi-site: its rep column is miscoded
-          "lee.potatoblight")  # repeated blight scores per plot (AUDPC)
+          "lee.potatoblight",  # repeated blight scores per plot (AUDPC)
+          "cochran.eelworms")  # pre/post pest counts with untreated control (Henderson-Tilton)
 
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 for (s in sets) {
