@@ -251,12 +251,14 @@ $k_{\text{gen}} = \dfrac{\sigma^2_{\text{gen}}}{\sigma^2_{\text{gen}} + \sigma^2
   \item $k$ = \textbf{heritability} $H^2$ (broad-sense, variety-mean basis; shrinkage factor). Exact only if balanced. Balanced: $k = 1 - 1/F$.
   \item Large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.
   \item More envs raise $k$; more reps can't shrink $\sigma^2_{\text{env:gen}}/E$.
+  \item Gens seen in 1 env: BLUE legal (if envs connected by checks) but keeps all gen:env luck $\to$ crowd the top (winner's curse); select by BLUP. gen:env \emph{fixed} $\to$ not estimable (\code{nonEst}).
 \end{itemize}
 {\small Sudan: $k = 1169/(1169 + 21343/6 + 24660/24) = 0.20$; G13: BLUE 620 $\to$ BLUP 521.}
 
 \end{multicols}
 
 %======================================================================
+\newpage
 \chapter{3 \quad Efficacy and disease outcomes}
 \begin{multicols}{2}\raggedright
 
@@ -285,6 +287,26 @@ ordered score / visual \% classes & cumulative logit & \code{clmm}\\
   \item Syntax: binomial \code{cbind(k, n-k)}; NB \code{nbinom2}; beta \code{beta\_family};
         Gamma \code{Gamma(link="log")}; \code{clmm} from \code{ordinal}.
 \end{itemize}
+
+\h{Disease over time: AUDPC}
+\begin{trap}\small
+Same plot scored on several dates = \textbf{not} new plots. Raw rows: neighbouring dates alike (lag-1 $\rho$ 0.6 in Case 6); \code{(1|plot)} only shifts whole plots, can't fix it $\Rightarrow$ SEs too small.
+\end{trap}
+\begin{itemize}\small
+  \item \textbf{AUDPC} = area under severity vs \emph{days}, trapezoids: $\sum (t_{i+1}-t_i)(y_i+y_{i+1})/2$. One number per plot $\to$ plain design model, plot = $\varepsilon$ again.
+  \item Severity up (flip scores: \code{9 - y}). Different season lengths $\to$ divide by span (= mean severity).
+  \item Assumes equal steps between score classes; class $\to$ \% table from the agronomist? convert first.
+  \item AUDPC $\ne$ last score: last score ties everything that died (10 of 20 in Case 6).
+  \item 0 everywhere = censored (resistant \emph{or} escape): check neighbours.
+\end{itemize}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\code{(time|gen)} & response $\approx$ straight in days and the \emph{rate} is the trait (growth phase, yield trend)\\
+S-curve & AUDPC, or fit a curve per plot ($t_{50}$, rate) then \code{(1|gen)}\\
+\bottomrule
+\end{tabularx}}
+{\small Straight? plot vs real days; \code{tapply(resid(m), day, mean)} $\approx 0$ (a wave = curved); \code{anova(m, update(m, .\char`~.+I(day\char`^2)))}.}
 
 
 
