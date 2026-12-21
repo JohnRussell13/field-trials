@@ -219,7 +219,18 @@ E[MS](trt) $=$ its box's E[MS] $+$ (plots per level)$\times$effects
 \textbf{Berkson}: rows were filtered $\to$ get the data from before the filter; stack the stage tables (\code{rbind}) into one model.
 \end{trap}
 
-\columnbreak
+\begin{minipage}{\linewidth}
+\h{Weird or expected? Null simulation}
+{\small For a statistic with \textbf{no standard test} (e.g.\ $\rho=0.71$ between two models' rankings):}
+\begin{key}\small
+(1) fit a model \textbf{without} the pattern (one process) $\to$
+(2) \code{sims <- simulate(m, nsim = 40)} $\to$
+(3) recompute the statistic on each $\to$
+(4) real value inside the simulated range = expected, not a finding.
+\end{key}
+{\small Case 5: one-process sims gave $\rho$ 0.62--0.85, real 0.71 $\Rightarrow$ ``two traits'' claim retracted. (= parametric bootstrap.)}
+\end{minipage}
+
 
 \h{BLUE vs BLUP}
 {\small
@@ -315,6 +326,7 @@ Function & Pkg & Use \\
 \code{VarCorr(m)} & lme4 & $\sigma^2$ per term\\
 \code{fixef}/\code{ranef} & lme4 & fixed coefs / BLUPs\\
 \code{simulateResid.} & DHARMa & GLMM residuals\\
+\code{simulate(m, nsim)} & stats & new data from fit\\
 \multicolumn{3}{@{}l}{\emph{Means and comparisons (use the fitted model)}}\\
 \code{emmeans(m, \char`\~trt)} & emmeans & model mean per trt\\
 \quad \code{type="response"} & & back from link scale\\
