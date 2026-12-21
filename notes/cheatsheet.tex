@@ -391,7 +391,8 @@ Function & Pkg & Use \\
 \code{regrid(e,transform="log")} & emmeans & ratios of $p$ (Abbott)\\
 \code{confint} & emmeans & CIs, not tests\\
 \code{cld} & multcomp & letters (a, ab, b)\\
-\code{drm(y\char`\~dose,trt,fct=LL.4())} & drc & dose-response\\
+\code{nls(y\char`\~f(x,p),start=)} & stats & any curve (= \code{curve\_fit})\\
+\code{drm(y\char`\~dose,trt,fct=LL.4())} & drc & dose-resp. (presets)\\
 \code{ED(m,50)} / \code{EDcomp} & drc & ED50 / potency ratio\\
 \bottomrule
 \end{tabular}
