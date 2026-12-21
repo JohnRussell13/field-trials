@@ -16,3 +16,8 @@ for (s in sets) {
   write.csv(d, out, row.names = FALSE)
   cat(sprintf("%-26s %4d rows  cols: %s\n", s, nrow(d), paste(names(d), collapse = ", ")))
 }
+
+# Dose-response data from the drc package (agridat has no good herbicide dose series)
+suppressMessages(library(drc))
+write.csv(S.alba, "data/raw/S.alba.csv", row.names = FALSE)  # 2 herbicides x 7-8 doses, white mustard
+cat(sprintf("%-26s %4d rows  cols: %s\n", "S.alba", nrow(S.alba), paste(names(S.alba), collapse = ", ")))
