@@ -399,26 +399,24 @@ Function & Pkg & Use \\
 \end{minipage}}
 
 \vspace{6pt}
-\begin{multicols}{2}\raggedright
 \h{Classic tests are special models}
-{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}ll@{}}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Test & Model \\
+Test & Textbook R & Model \\
 \midrule
-one- / two-sample t & \code{lm(y\char`\~1)} / \code{lm(y\char`\~g)}\\
-Welch t & \code{glmmTMB(..., dispformula=\char`\~g)}\\
-paired t, RM ANOVA & \code{lmer(y\char`\~t + (1|person))}\\
-1-/2-way ANOVA, ANCOVA & \code{lm(y\char`\~A*B + x)} + \code{anova}\\
-ANOVA w/ blocks (RCBD) & \code{lmer(y\char`\~trt + (1|block))}\\
-trend over ordered groups & numeric dose, or poly contrast\\
-binomial / 2-prop / $\chi^2$ & \code{glm(cbind(k,n-k)\char`\~g, binomial)}\\
-CMH (stratified $2\times2$) & same + stratum (block)\\
-McNemar / Cochran's Q & \code{glmer(..., (1|person), binomial)}\\
-Cochran--Armitage & binomial with numeric dose\\
-\bottomrule
+1- / 2-sample t & \code{t.test(y,mu=0)} / \code{(y\char`\~g,var.equal=T)} & \code{lm(y\char`\~1)} / \code{lm(y\char`\~g)}\\
+Welch t & \code{t.test(y\char`\~g)} & \code{glmmTMB(..., dispformula=\char`\~g)}\\
+paired t & \code{t.test(a,b,paired=T)} & \code{lmer(y\char`\~t + (1|person))}\\
+RM ANOVA & \code{aov(y\char`\~t+Error(person/t))} & same\\
+1-/2-way ANOVA, ANCOVA & \code{aov(y\char`\~A*B + x)} & \code{lm(...)} + \code{anova}\\
+ANOVA w/ blocks (RCBD) & \code{aov(y\char`\~trt + block)} & \code{lmer(y\char`\~trt + (1|block))}\\
+trend over ordered groups & -- & numeric dose, or poly contrast\\
+binomial / 2-prop / $\chi^2$ & \code{binom.test}, \code{prop.test}, \code{chisq.test} & \code{glm(cbind(k,n-k)\char`\~g, binomial)}\\
+CMH (stratified $2\times2$) & \code{mantelhaen.test} & same + stratum (block)\\
+McNemar / Cochran's Q & \code{mcnemar.test} / -- & \code{glmer(..., (1|person), binomial)}\\
+Cochran--Armitage & \code{prop.trend.test} & binomial with numeric dose\\
 \end{tabular}}\\
 {\small Field trials: use the model, not the named test. Rank tests (Kruskal, Friedman) can't do split-plot / sites and give no effect sizes.}
 
-\end{multicols}
 \end{document}

@@ -21,3 +21,7 @@ for (s in sets) {
 suppressMessages(library(drc))
 write.csv(S.alba, "data/raw/S.alba.csv", row.names = FALSE)  # 2 herbicides x 7-8 doses, white mustard
 cat(sprintf("%-26s %4d rows  cols: %s\n", "S.alba", nrow(S.alba), paste(names(S.alba), collapse = ", ")))
+
+# Meta-analysis data: 35 white-mold fungicide trials (agridat; trt T01 = untreated check, verified:
+# T01 incidence equals the authors' inc_check column in all 35 studies, github emdelponte/paper-white-mold-meta-analysis)
+write.csv(lehner.soybeanmold, "data/raw/lehner.soybeanmold.csv", row.names = FALSE)
