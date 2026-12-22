@@ -248,7 +248,7 @@ $k_{\text{gen}} = \dfrac{\sigma^2_{\text{gen}}}{\sigma^2_{\text{gen}} + \sigma^2
 \end{key}
 \begin{itemize}\small
   \item Denominator = var of observed variety means = true + suits these envs + lucky plots.
-  \item Which $\sigma^2$ go in: differs between levels $\to$ in, $/$ \# its draws per mean; shared by all levels (env, rep) $\to$ out.
+  \item Which $\sigma^2$ go in: terms \emph{below gen} in the Hasse diagram (differ between levels) $\to$ in, $/$ \# its draws per mean; shared by all levels (env, rep) $\to$ out.
   \item $k$ = \textbf{heritability} $H^2$ (broad-sense, variety-mean basis; shrinkage factor). Exact only if balanced. Balanced: $k = 1 - 1/F$.
   \item Large F (not tiny p) $\Rightarrow$ BLUP $\approx$ BLUE.
   \item More envs raise $k$; more reps can't shrink $\sigma^2_{\text{env:gen}}/E$.
@@ -341,6 +341,28 @@ $d$ = untreated, $c$ = floor, $e$ = \textbf{ED50} (halfway $d\to c$), $b$ = stee
 \begin{key}\small
 $\log \text{ED}_p = \log e + \tfrac1b\,\text{logit}\,p$: different $b$ $\to$ potency ratio \textbf{depends on $p$}. Quote it at the level that matters (ED90), not just ED50.
 \end{key}
+
+\h{Meta-analysis = analysis of analyses}
+Each trial's estimate + SE = one data point. Stage 1: per-trial fit (or taken from papers / reports; \code{escalc}). Stage 2: \code{rma(yi, sei=)}. Name: \textbf{two-stage random-effects meta-analysis}.
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Common (fixed) effect & $b_i=\mu+\varepsilon_i$: one true effect; weight $1/SE_i^2$; claim = these trials\\
+Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE_i^2+\tau^2)$; claim = trials like these (+ prediction interval)\\
+\bottomrule
+\end{tabularx}}
+\begin{itemize}[leftmargin=*,nosep]
+  \item $\tau$ = real spread between trials (biology; more reps won't shrink it). $SE_i$ = trial's own noise, \emph{known}.
+  \item $I^2 = \tau^2/(\tau^2+\text{typical }SE^2)$ = share of observed spread that is real. Q test: $\tau^2=0$? Pick model by the claim, not the test (= env fixed vs random).
+  \item Moderator (meta-regression, \code{mods=}): $R^2$ = share of $\tau^2$ explained; p = is it real.
+  \item Two-stage: only summaries, different protocols, own noise per trial. One-stage \code{lmer(y\char`\~x+(x|study))}: raw rows, same design, few rows per trial.
+  \item $\sim$10 trials: \code{test="knha"}. Several trts sharing one check (correlated): \code{rma.mv}.
+\end{itemize}
+\begin{key}\small
+Same shape as $H^2$ (real / (real + noise of each estimate)), opposite meaning: high $H^2$ = can rank varieties (good); high $I^2$ = one $\mu$ hides real differences (look for moderators). metafor's printed ``$H^2$'' = $1/(1-I^2)$, unrelated.
+Case 9 (35 white-mold trials, yield vs incidence): naive $-9$ (Simpson), RE $\mu=-18$ kg/ha per 1\,\%, FE $-15$, one-stage $-17$; $I^2=82\,\%$; check incidence $R^2=14\,\%$, flatter at high pressure.
+\end{key}
+
 
 
 
