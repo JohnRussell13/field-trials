@@ -417,7 +417,7 @@ CMH (stratified $2\times2$) & \code{mantelhaen.test} & same + stratum (block)\\
 McNemar / Cochran's Q & \code{mcnemar.test} / -- & \code{glmer(..., (1|person), binomial)}\\
 Cochran--Armitage & \code{prop.trend.test} & binomial with numeric dose\\
 \end{tabular}}\\
-{\small Field trials: use the model, not the named test. Rank tests (Kruskal, Friedman) can't do split-plot / sites and give no effect sizes.}
+{\small \textbf{Rule:} default = a model (family from the type of $y$, random terms from the structure; test = model with vs without the term). Named tests above = the same model; use the name to talk. Switch to a test only for the exceptions below.}
 
 
 \vspace{4pt}
@@ -431,9 +431,13 @@ small $2\times2$ counts, \textbf{0 events} in a group & \code{fisher.test} & glm
 proportion, small $n$ & \code{binom.test} & Wald CI is approximate\\
 pairs, maybe negatively correlated & \code{t.test(paired=T)} = \code{lm(d\char`\~1)} & lmer truncates $\sigma^2_{unit}$ at 0\\
 non-normal, simple design & \code{wilcox.test}, \code{kruskal.test}, perm. & needs a distribution (rank tests: no effect CI, no blocks)\\
-checking an assumption & \code{shapiro.test}, \code{ks.test}, $\chi^2$ GOF & no model question\\
+fit to a \emph{stated} distribution & \code{ks.test} (known params), $\chi^2$ GOF & no model question\\
 protocol prescribes it (regulatory, pre-registered) & that test & the plan is binding\\
 \bottomrule
 \end{tabular}}\\
 {\small "No distribution" $\ne$ no assumptions: rank / permutation tests still need independent, exchangeable units (randomisation); "shifts the median" only if shapes match.}
+\vspace{4pt}
+\h{Tests to drop (recognise and object)}
+{\footnotesize
+z-test (needs true $\sigma$) $\to$ t. \quad Normality test as a gate (misses at small $n$, flags trivia at big $n$) $\to$ QQ / residual plot. \quad KS with estimated mean/SD $\to$ wrong p. \quad Bartlett (breaks if non-normal) $\to$ Levene, or model unequal variance. \quad Sign test $\to$ Wilcoxon signed-rank. \quad \textbf{Duncan, SNK} (no familywise control; still common in agronomy papers) $\to$ Tukey / Dunnett. \quad Scheff\'e (too conservative unless all contrasts). \quad Friedman (one block factor, no effect size) $\to$ GLMM.}
 \end{document}
