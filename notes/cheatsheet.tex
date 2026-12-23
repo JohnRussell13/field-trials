@@ -460,6 +460,19 @@ protocol prescribes it (regulatory, pre-registered) & that test & the plan is bi
 \end{tabular}}\\
 {\small "No distribution" $\ne$ no assumptions: rank / permutation tests still need independent, exchangeable units (randomisation); "shifts the median" only if shapes match.}
 \vspace{4pt}
+\h{CI vs prediction interval}
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Mean (CI) & One new draw (PI)\\
+\midrule
+Plain data & mean $\pm2\,SE$ & mean $\pm2\sqrt{SE^2+SD^2}$\\
+Regression & fitted line $\pm2\,SE_{\text{fit}}$ & $\pm2\sqrt{SE_{\text{fit}}^2+\sigma^2}$ (\code{interval="prediction"})\\
+Meta-analysis & $\mu\pm2\,SE_\mu$ & $\mu\pm2\sqrt{SE_\mu^2+\tau^2}$\\
+\bottomrule
+\end{tabular}\par}
+{\small Two unknowns add: where the centre is ($SE^2$, $\to0$ with more data) + how far one draw lands from it ($SD^2$ or $\tau^2$, stays). ``Works on average?'' $\to$ CI; ``my field?'' $\to$ PI.\par}
+\vspace{4pt}
 \h{Tests to drop (recognise and object)}
 {\footnotesize
 z-test (needs true $\sigma$) $\to$ t. \quad Normality test as a gate (misses at small $n$, flags trivia at big $n$) $\to$ QQ / residual plot. \quad KS with estimated mean/SD $\to$ wrong p. \quad Bartlett (breaks if non-normal) $\to$ Levene, or model unequal variance. \quad Sign test $\to$ Wilcoxon signed-rank. \quad \textbf{Duncan, SNK} (no familywise control; still common in agronomy papers) $\to$ Tukey / Dunnett. \quad Scheff\'e (too conservative unless all contrasts). \quad Friedman (one block factor, no effect size) $\to$ GLMM.}
