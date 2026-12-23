@@ -280,8 +280,8 @@ ordered score / visual \% classes & cumulative logit & \code{clmm}\\
 \end{tabular}}
 \begin{itemize}\small
   \item Family = distribution of $y$ given fixed \emph{and} random effects, + link (scale of coefs).
-  \item Random effects stay normal on the link scale.
-  \item Poisson/NB only for counts of discrete things (unit-free).
+  \item Random effects stay normal on the link scale. Poisson/NB only for counts of discrete things.
+  \item \textbf{Overdispersion}: deviance/df (deviance = GLM's resid.\ SS) $\approx$1, else SEs too small by $\sqrt{\text{ratio}}$ $\to$ beta-binomial / NB / \code{(1|plot)}.
   \item \textbf{Check \code{unique(y)} first}: few values (0, 1, 10, 20\,\%\dots) = visual class scale $\to$ \code{factor(y, ordered=TRUE)} + \code{clmm}. \textbf{0s / 1s in a \%}: beta needs $(0,1)$ open; \code{ordbeta} (glmmTMB) covers $[0,1]$, one effect per trt; hurdle = binomial (any disease?) + beta (how much?); squeeze to $(0,1)$ = old school, avoid.
   \item \textbf{Censored}: 0 = below detection (true value $>0$). Each plot = interval: observed $[y,y]$, zero $(-\infty,\text{limit}]$. \code{MCMCglmm(cbind(lo,hi)\char`\~1, random=\char`\~gen+\dots, family="cengaussian")} (lme4/glmmTMB can't).
   \item \textbf{Pick}: ordbeta = 0s same process as small values; censored = 0s are rounded down; hurdle = ``infected at all?'' is its own question; class data $\to$ \code{clmm}.
@@ -297,7 +297,7 @@ Same plot scored on several dates = \textbf{not} new plots. Raw rows: neighbouri
   \item \textbf{AUDPC} = area under severity vs \emph{days}, trapezoids: $\sum (t_{i+1}-t_i)(y_i+y_{i+1})/2$. One number per plot $\to$ plain design model, plot = $\varepsilon$ again.
   \item Severity up (flip scores: \code{9 - y}). Different season lengths $\to$ divide by span (= mean severity).
   \item Assumes equal steps between score classes; class $\to$ \% table from the agronomist? convert first.
-  \item AUDPC $\ne$ last score: last score ties everything that died (10 of 20 in Case 6).
+  \item AUDPC $\ne$ last score (ties all that died; 10 of 20 in Case 6).
   \item 0 everywhere = censored (resistant \emph{or} escape): check neighbours.
 \end{itemize}
 {\small
@@ -334,12 +334,12 @@ Fit C, check $b$: CI includes 1 $\to$ HT fine. $b<1$ (crowding / noisy start): H
 Sigmoid in log dose: $y = c + \dfrac{d-c}{1+(\text{dose}/e)^b}$.
 $d$ = untreated, $c$ = floor, $e$ = \textbf{ED50} (halfway $d\to c$), $b$ = steepness.
 \begin{itemize}[leftmargin=*,nosep]
-  \item Curve, not dose as factor: gives any dose (e.g.\ ED90 for a label), a few parameters instead of one mean per dose.
+  \item Curve, not dose as factor: any dose (ED90 for a label), few parameters. Factor ANOVA = lack-of-fit check only.
   \item Share $d$ (dose 0 is the same pots); $c$ by biology; test $b$ = parallel curves.
   \item Design: each product must reach its floor; $\ge$2 doses inside the drop.
 \end{itemize}
 \begin{key}\small
-$\log \text{ED}_p = \log e + \tfrac1b\,\text{logit}\,p$: different $b$ $\to$ potency ratio \textbf{depends on $p$}. Quote it at the level that matters (ED90), not just ED50.
+$\log \text{ED}_p = \log e + \tfrac1b\,\text{logit}\,p$: different $b$ $\to$ potency ratio \textbf{depends on $p$}. Report at the level that matters (ED90).
 \end{key}
 
 \h{Meta-analysis = analysis of analyses}
@@ -348,7 +348,7 @@ Each trial's estimate + SE = one data point. Stage 1: per-trial fit (or taken fr
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Common (fixed) effect & $b_i=\mu+\varepsilon_i$: one true effect; weight $1/SE_i^2$; claim = these trials\\
-Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE_i^2+\tau^2)$; claim = trials like these (+ prediction interval)\\
+Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE_i^2+\tau^2)$; claim = trials like these. New field $\to$ \textbf{PI} $\mu\pm2\sqrt{\tau^2+SE_\mu^2}$ (Case 9: $-34..-2$ vs CI $-21..-15$)\\
 \bottomrule
 \end{tabularx}}
 \begin{itemize}[leftmargin=*,nosep]
