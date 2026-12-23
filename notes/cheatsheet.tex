@@ -353,6 +353,7 @@ Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE
 \end{tabularx}}
 \begin{itemize}[leftmargin=*,nosep]
   \item $\tau$ = real spread between trials (biology; more reps won't shrink it). $SE_i$ = trial's own noise, \emph{known}.
+  \item $\mu$ = centre of mass, mass = weight. $+\tau^2$ to every $SE^2$ evens the masses (SE$^2$ 1 vs 100: 100:1 $\to$ 2.5:1). FE $\ne$ RE $\mu$ only if precise trials sit on one side (small-study effect, funnel plot).
   \item $I^2 = \tau^2/(\tau^2+\text{typical }SE^2)$ = share of observed spread that is real. Q test: $\tau^2=0$? Pick model by the claim, not the test (= env fixed vs random).
   \item Moderator (meta-regression, \code{mods=}): $R^2$ = share of $\tau^2$ explained; p = is it real.
   \item Two-stage: only summaries, different protocols, own noise per trial. One-stage \code{lmer(y\char`\~x+(x|study))}: raw rows, same design, few rows per trial.
