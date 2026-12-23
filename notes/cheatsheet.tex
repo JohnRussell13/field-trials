@@ -463,4 +463,21 @@ protocol prescribes it (regulatory, pre-registered) & that test & the plan is bi
 \h{Tests to drop (recognise and object)}
 {\footnotesize
 z-test (needs true $\sigma$) $\to$ t. \quad Normality test as a gate (misses at small $n$, flags trivia at big $n$) $\to$ QQ / residual plot. \quad KS with estimated mean/SD $\to$ wrong p. \quad Bartlett (breaks if non-normal) $\to$ Levene, or model unequal variance. \quad Sign test $\to$ Wilcoxon signed-rank. \quad \textbf{Duncan, SNK} (no familywise control; still common in agronomy papers) $\to$ Tukey / Dunnett. \quad Scheff\'e (too conservative unless all contrasts). \quad Friedman (one block factor, no effect size) $\to$ GLMM.}
+\vspace{4pt}
+\h{Critical review checklist (threats to validity)}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Ask & Threat & Example\\
+\midrule
+What was randomised vs only measured? & internal: association, not cause & incidence vs yield (Case 9)\\
+Is $x$ measured with error? & slope biased toward 0 & noisy initial counts (Case 7)\\
+Does the outcome measure what we mean? & construct & incidence $\ne$ severity; score steps unequal\\
+What granularity: plots, means, summaries? & noise mixed / lost & means of 4 reps only\\
+Does the model fit the data's shape? & leverage, bends, clumps & lone check point; GAM edf\\
+How many tests / moderators tried? & fishing & best of 5 moderators, $p=0.03$\\
+Does it carry to new sites / years? & external & random effects + prediction interval\\
+Can it answer the business question? & scope & unnamed products\\
+\bottomrule
+\end{tabular}}
 \end{document}
