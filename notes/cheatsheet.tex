@@ -3,6 +3,7 @@
 \usepackage{multicol,booktabs,amsmath,tabularx,array}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{enumitem}
+\usepackage{needspace}
 \usepackage[most]{tcolorbox}
 \setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
 \setlength{\columnsep}{16pt}
@@ -23,11 +24,11 @@
   \begin{tcolorbox}[colback=main,colframe=main,coltext=white,boxrule=0pt,arc=2pt,
     left=6pt,top=3pt,bottom=3pt]{\Large\bfseries #1}\end{tcolorbox}\vspace{-2pt}}
 % numbered step header
-\newcommand{\step}[2]{\vspace{5pt}%
+\newcommand{\step}[2]{\par\needspace{5\baselineskip}\vspace{5pt}%
   {\color{main}\large\bfseries\colorbox{main}{\textcolor{white}{\,#1\,}}\ #2}\par
   {\color{main}\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
 % plain section header
-\newcommand{\h}[1]{\vspace{5pt}{\color{main}\large\bfseries #1}\par
+\newcommand{\h}[1]{\par\needspace{5\baselineskip}\vspace{5pt}{\color{main}\large\bfseries #1}\par
   {\color{main}\rule{\linewidth}{0.6pt}}\par\vspace{1pt}}
 % key-rule box and warning box
 \newtcolorbox{key}{colback=soft,colframe=main!60,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
@@ -458,7 +459,7 @@ fit to a \emph{stated} distribution & \code{ks.test} (known params), $\chi^2$ GO
 protocol prescribes it (regulatory, pre-registered) & that test & the plan is binding\\
 \bottomrule
 \end{tabular}}\\
-{\small "No distribution" $\ne$ no assumptions: rank / permutation tests still need independent, exchangeable units (randomisation); "shifts the median" only if shapes match.}
+{\small ``No distribution'' $\ne$ no assumptions: rank / permutation tests still need independent, exchangeable units (randomisation); ``shifts the median'' only if shapes match.}
 \vspace{4pt}
 \h{CI vs prediction interval}
 {\small
