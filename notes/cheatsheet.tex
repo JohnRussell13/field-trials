@@ -516,4 +516,16 @@ B & $\cdot$ & T & T\\
 C & $\cdot$ & T & T\\\end{tabular}\end{minipage}\par}
 {\scriptsize Sites A--C $\times$ years Y1--Y3, one round each; cell = one site-year (all its varieties share its weather). T train, \textbf{X} test, $\cdot$ dropped.\par}
 {\small Rule: give the test exactly what the model will know in real use. Tune inside the same group splits (nested CV). Weather varies per site-year $\to$ effective $n$ = 57, not 647.}
+\vspace{3pt}
+\h{Random forest (sklearn)}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+What & many trees on bootstrap samples, prediction = average; $\sim$37\,\% rows out-of-bag per tree (free test, \emph{not} group-aware)\\
+\code{n\_estimators} & more never overfits; stop when error flattens ($\sim$500)\\
+\code{min\_samples\_leaf} / \code{max\_depth} & leaf size / number of split levels; small leaves = memorising\\
+\code{max\_features} & features offered \emph{per split}; fewer $\to$ trees differ more, averaging helps more\\
+Weak spots & no extrapolation beyond training range; importance unreliable with correlated features or a group leak\\
+\bottomrule
+\end{tabularx}\par}
 \end{document}
