@@ -62,3 +62,49 @@ for a, name in zip(ax, ["random 5-fold (rows)", "leave-one-site-out"]):
     a.set_title(f"{name}: RMSE {r:.1f}"); a.set_xlabel("observed yield (bu/ac)")
 ax[0].set_ylabel("predicted yield"); ax[1].legend(fontsize=7, frameon=False)
 plt.tight_layout(); plt.savefig("figures/11_ml_cv.png", dpi=120)
+
+# %% 5. Split c (leave site AND year out) for four models
+# Test = one site-year cell; train = rows from neither that site nor that year (drop its row + column)
+import statsmodels.formula.api as smf
+w_all = pd.read_csv("data/raw/minnesota.barley.weather.csv")
+summ = (w_all[w_all.mo.between(4, 7)].groupby(["site", "year"])
+        .apply(lambda g: pd.Series({
+            "rain": g.precip.sum(),                              # Apr-Jul rain (inches)
+            "tmax_jj": g.loc[g.mo.isin([6, 7]), "max"].mean(),   # Jun-Jul mean daily max (F), grain fill heat
+            "cdd_jj": g.loc[g.mo.isin([6, 7]), "cdd"].sum()}))   # Jun-Jul cooling degree days
+        .reset_index())
+d = d.merge(summ, on=["site", "year"])
+scols = ["rain", "tmax_jj", "cdd_jj"]
+d["sy"] = d.site + "_" + d.year.astype(str)
+
+out = {k: np.empty(len(d)) for k in ["baseline", "forest_rows", "forest_siteyear", "mixed_model"]}
+n_train_sy = []
+for s, t in d[["site", "year"]].drop_duplicates().values:
+    te = ((d.site == s) & (d.year == t)).values
+    tr = ((d.site != s) & (d.year != t)).values
+    dtr, dte = d[tr], d[te]
+    n_train_sy.append(dtr.sy.nunique())
+    # variety effects from training rows: deviation of each variety from its site-year mean
+    dev = (dtr.yld - dtr.groupby("sy").yld.transform("mean")).groupby(dtr.gen_name).mean()
+    gdev = dte.gen_name.map(dev).fillna(0).values
+    # (1) baseline: training variety means
+    gm = dtr.groupby("gen_name").yld.mean()
+    out["baseline"][te] = dte.gen_name.map(gm).fillna(dtr.yld.mean()).values
+    # (2) forest on rows: variety dummies + 16 monthly weather columns (as before)
+    rf = RandomForestRegressor(n_estimators=300, random_state=1, n_jobs=-1).fit(X[tr], d.yld[tr])
+    out["forest_rows"][te] = rf.predict(X[te])
+    # (3) forest at the right level: 1 row per site-year (mean yield ~ 16 weather columns), + variety deviation
+    sytr = dtr.groupby("sy").agg(yld=("yld", "mean"), **{c: (c, "first") for c in wcols})
+    rf2 = RandomForestRegressor(n_estimators=300, random_state=1, n_jobs=-1).fit(sytr[wcols], sytr.yld)
+    out["forest_siteyear"][te] = rf2.predict(dte[wcols].iloc[:1])[0] + gdev
+    # (4) mixed model: variety + 3 weather summaries, random intercept per site-year (its fingerprint, modelled)
+    mm = smf.mixedlm("yld ~ C(gen_name) + rain + tmax_jj + cdd_jj", dtr, groups=dtr.sy).fit(reml=True)
+    fe = mm.fe_params
+    base = fe["Intercept"] + sum(fe[c] * dte[c].values for c in scols)   # new site-year: random effect = 0
+    gfx = dte.gen_name.map(lambda g: fe.get(f"C(gen_name)[T.{g}]", 0.0)).values
+    out["mixed_model"][te] = base + gfx
+
+print(f"\n== Split c: 57 rounds, training uses {np.mean(n_train_sy):.0f} site-years on average (of 57)")
+for k, p in out.items():
+    r = np.sqrt(np.mean((d.yld - p) ** 2))
+    print(f"{k:16s} RMSE {r:5.2f}   R2 {1 - r**2 / d.yld.var(ddof=0):5.2f}")

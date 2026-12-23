@@ -482,7 +482,14 @@ Can it answer the business question? & scope & unnamed products\\
 \end{tabular}}\par
 \vspace{4pt}
 \h{ML validation: split by the hole}
-{\small \textbf{Check first:} (1) target leakage: a feature unknown at prediction time or built from $y$; (2) group leakage: rows sharing a site-year share its weather $\to$ weather = \textbf{fingerprint} (ID) $\to$ random-row CV scores memorising (Case 10: RMSE 5.7 vs honest 13--14, $R^2$ 0.83 vs 0.05). Same mistake as pseudo-replication. Jitter doesn't help (trees split on thresholds).\par}
+{\small Check these two first; both look great in testing and fail in use.\par}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Target leak} & input unknown at prediction time, or built from $y$: tomorrow's temp to forecast tomorrow's moisture; ``days to harvest'' from harvest date\\
+\textbf{Group leak} & test rows have near-copies in training. Rows of one site-year share its weather $\to$ weather = \textbf{fingerprint} (an ID) $\to$ random-row CV scores memorising. Case 10: RMSE 5.7 vs honest 13--14 ($R^2$ 0.83 vs 0.05). = pseudo-replication. Jitter doesn't help (trees split on thresholds). Fix: split by the hole:\\
+\bottomrule
+\end{tabularx}\par}
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -495,5 +502,17 @@ leave-year-out & a year, all sites & same sites & next season, own trial network
 site \emph{and} year out & cell; drop its row + column & neither & new farm, next season\\
 \bottomrule
 \end{tabular}}\\
+{\setlength{\tabcolsep}{2pt}\noindent\begin{minipage}[t]{0.195\linewidth}\centering\footnotesize random rows\\[1pt]\begin{tabular}{@{}c|ccc@{}} & Y1 & Y2 & Y3\\\hline A & T{+}\textbf{X} & T{+}\textbf{X} & T{+}\textbf{X}\\
+B & T{+}\textbf{X} & T{+}\textbf{X} & T{+}\textbf{X}\\
+C & T{+}\textbf{X} & T{+}\textbf{X} & T{+}\textbf{X}\\\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.195\linewidth}\centering\footnotesize site-year\\[1pt]\begin{tabular}{@{}c|ccc@{}} & Y1 & Y2 & Y3\\\hline A & \textbf{X} & T & T\\
+B & T & T & \textbf{X}\\
+C & T & \textbf{X} & T\\\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.195\linewidth}\centering\footnotesize leave site\\[1pt]\begin{tabular}{@{}c|ccc@{}} & Y1 & Y2 & Y3\\\hline A & \textbf{X} & \textbf{X} & \textbf{X}\\
+B & T & T & T\\
+C & T & T & T\\\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.195\linewidth}\centering\footnotesize leave year\\[1pt]\begin{tabular}{@{}c|ccc@{}} & Y1 & Y2 & Y3\\\hline A & \textbf{X} & T & T\\
+B & \textbf{X} & T & T\\
+C & \textbf{X} & T & T\\\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.195\linewidth}\centering\footnotesize site \& year\\[1pt]\begin{tabular}{@{}c|ccc@{}} & Y1 & Y2 & Y3\\\hline A & \textbf{X} & $\cdot$ & $\cdot$\\
+B & $\cdot$ & T & T\\
+C & $\cdot$ & T & T\\\end{tabular}\end{minipage}\par}
+{\scriptsize Sites A--C $\times$ years Y1--Y3, one round each; cell = one site-year (all its varieties share its weather). T train, \textbf{X} test, $\cdot$ dropped.\par}
 {\small Rule: give the test exactly what the model will know in real use. Tune inside the same group splits (nested CV). Weather varies per site-year $\to$ effective $n$ = 57, not 647.}
 \end{document}
