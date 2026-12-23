@@ -25,3 +25,7 @@ cat(sprintf("%-26s %4d rows  cols: %s\n", "S.alba", nrow(S.alba), paste(names(S.
 # Meta-analysis data: 35 white-mold fungicide trials (agridat; trt T01 = untreated check, verified:
 # T01 incidence equals the authors' inc_check column in all 35 studies, github emdelponte/paper-white-mold-meta-analysis)
 write.csv(lehner.soybeanmold, "data/raw/lehner.soybeanmold.csv", row.names = FALSE)
+
+# ML with leave-site-out / leave-year-out: barley yields + monthly weather at 6 Minnesota sites (weather 1927-1936)
+write.csv(minnesota.barley.yield,   "data/raw/minnesota.barley.yield.csv",   row.names = FALSE)
+write.csv(minnesota.barley.weather, "data/raw/minnesota.barley.weather.csv", row.names = FALSE)
