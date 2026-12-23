@@ -65,3 +65,17 @@ dev.off()
 png("figures/10_meta_forest.png", width = 800, height = 1000, res = 120)
 forest(re, slab = per$study, order = "obs", xlab = "Slope (kg/ha per 1% incidence)", header = "Trial")
 dev.off()
+
+# %% 7. Does the line bend within trials? (would explain flatter slopes as saturation)
+suppressMessages(library(mgcv))
+q1 <- lmer(I(yield/1000) ~ mold + (mold | study), data = d, REML = FALSE)
+q2 <- update(q1, . ~ . + I(mold^2))               # c > 0 = flattens at high incidence
+cat("\n== Quadratic term (LRT)\n"); print(anova(q1, q2))
+g <- gam(yield ~ s(mold) + s(study, bs = "re") + s(mold, study, bs = "re"), data = d, method = "REML")
+cat("\n== GAM smooth of incidence (edf ~ 1 = straight)\n"); print(summary(g)$s.table[1, , drop = FALSE])
+d$res <- resid(lm(yield ~ study * mold, d))        # leftovers after each trial's own straight line
+png("figures/10_meta_curvature.png", width = 800, height = 550, res = 120)
+plot(d$mold, d$res, pch = 16, cex = .6, col = "grey50", xlab = "Incidence (%)",
+     ylab = "Yield minus own trial line (kg/ha)", main = "Leftovers after each trial straight line")
+abline(h = 0); lines(lowess(d$mold, d$res, f = .5), col = "firebrick", lwd = 2)
+dev.off()
