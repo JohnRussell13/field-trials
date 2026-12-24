@@ -433,7 +433,9 @@ Test & Textbook R & Model \\
 Welch t & \code{t.test(y\char`\~g)} & \code{glmmTMB(..., dispformula=\char`\~g)}\\
 paired t & \code{t.test(a,b,paired=T)} & \code{lmer(y\char`\~t + (1|person))}\\
 RM ANOVA & \code{aov(y\char`\~t+Error(person/t))} & same\\
-1-/2-way ANOVA, ANCOVA & \code{aov(y\char`\~A*B + x)} & \code{lm(...)} + \code{anova}\\
+1-way ANOVA (1 factor) & \code{aov(y\char`\~A)} & \code{lm(y\char`\~A)} + \code{anova}\\
+2-way ANOVA (2 factors) & \code{aov(y\char`\~A*B)} & \code{lm(y\char`\~A*B)} + \code{anova}\\
+ANCOVA (factor + numeric $x$) & \code{aov(y\char`\~A + x)} & \code{lm(y\char`\~A + x)}; parallel slopes\\
 ANOVA w/ blocks (RCBD) & \code{aov(y\char`\~trt + block)} & \code{lmer(y\char`\~trt + (1|block))}\\
 trend over ordered groups & -- & numeric dose, or poly contrast\\
 binomial / 2-prop / $\chi^2$ & \code{binom.test}, \code{prop.test}, \code{chisq.test} & \code{glm(cbind(k,n-k)\char`\~g, binomial)}\\
@@ -441,7 +443,8 @@ CMH (stratified $2\times2$) & \code{mantelhaen.test} & same + stratum (block)\\
 McNemar / Cochran's Q & \code{mcnemar.test} / -- & \code{glmer(..., (1|person), binomial)}\\
 Cochran--Armitage & \code{prop.trend.test} & binomial with numeric dose\\
 \end{tabular}}\\
-{\small \textbf{Rule:} default = a model (family from the type of $y$, random terms from the structure; test = model with vs without the term). Named tests above = the same model; use the name to talk. Switch to a test only for the exceptions below.}
+{\small \textbf{Rule:} default = a model (family from the type of $y$, random terms from the structure; test = model with vs without the term). Named tests above = the same model; use the name to talk. Switch to a test only for the exceptions below.}\\
+{\small \textbf{ANOVA} = the model (factors only) \emph{or} the table \code{anova(fit)} (F per term, any model). Factor = $k{-}1$ df, numeric = 1 df: the only ANOVA/ANCOVA difference. Unbalanced: \code{anova} is order-dependent (Type I) $\to$ \code{car::Anova(fit, type=2)}.}
 
 
 \vspace{4pt}
