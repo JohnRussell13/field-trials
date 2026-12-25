@@ -541,7 +541,8 @@ C & \textbf{X} & T & T\\\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.1
 B & $\cdot$ & T & T\\
 C & $\cdot$ & T & T\\\end{tabular}\end{minipage}\par}
 {\scriptsize Sites A--C $\times$ years Y1--Y3, one round each; cell = one site-year (all its varieties share its weather). T train, \textbf{X} test, $\cdot$ dropped.\par}
-{\small Rule: give the test exactly what the model will know in real use. Tune inside the same group splits (nested CV). Weather varies per site-year $\to$ effective $n$ = 57, not 647.}
+{\small Rule: give the test exactly what the model will know in real use. Tune inside the same group splits (nested CV). Weather varies per site-year $\to$ effective $n$ = 57, not 647.}\\
+{\small Candidate features: count them against the effective $n$, not rows (e.g.\ 36 weather windows vs 57 site-years = overfit even with honest CV). Pick a few in advance (agronomists: rain after application, temperature, leaf wetness); report every one tried, not only the best.}
 \vspace{3pt}
 \h{Random forest (sklearn)}
 {\small
