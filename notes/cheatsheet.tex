@@ -332,6 +332,13 @@ C ANCOVA & \code{final\char`~trt+block+log(initial)}; $b$ \textbf{estimated}\\
 Fit C, check $b$: CI includes 1 $\to$ HT fine. $b<1$ (crowding / noisy start): HT over-credits high-start trts, over-blames low-start. Case 7: $b=0.57$; See2 HT 60\,\% vs C 46\,\%; Chl2 $-29$ vs $-4$\,\%. Noisy covariate biases only $b$, not the randomised trt comparison. Line bends? GAM: \code{gam(final\char`~trt+block+s(log(initial)), family=nb(), method="REML")} (mgcv); \code{edf}$\approx$1 = straight line is enough.
 \end{key}
 
+\h{Crop safety (phytotoxicity)}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Damage the product does to the crop (chlorosis, necrosis, stunting): visual \% vs untreated, several dates; yield is the final check. Design: label rate \textbf{+ 2$\times$ rate} (safety margin, sprayer overlap).
+  \item Data: mostly exact 0s, few positives $\to$ hurdle (any damage? how much?) or ordered beta (Case 6).
+  \item Burden of proof flips: efficacy shows a difference; safety shows \emph{no important} difference. ``Not significant'' $\ne$ safe (small trial $\to$ wide CI). \textbf{Non-inferiority:} CI upper bound of damage (T $-$ untreated) below a threshold set in advance by agronomists/protocol (one-sided half of TOST equivalence).
+\end{itemize}
+
 \h{Dose-response}
 Sigmoid in log dose: $y = c + \dfrac{d-c}{1+(\text{dose}/e)^b}$.
 $d$ = untreated, $c$ = floor, $e$ = \textbf{ED50} (halfway $d\to c$), $b$ = steepness.
