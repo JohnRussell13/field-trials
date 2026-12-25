@@ -367,6 +367,7 @@ Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE
   \item Meta-regression (\code{mods=}): $R^2$ = share of $\tau^2$ explained; p = is it real.
   \item Two-stage: summaries only, mixed protocols. One-stage \code{lmer(y\char`\~x+(x|study))}: raw rows, one design.
   \item $\sim$10 trials: \code{test="knha"}. Several trts sharing one check (correlated): \code{rma.mv}.
+  \item \textbf{More reps or more trials?} $SE_\mu^2 \approx (\tau^2 + \overline{SE_i^2})/k$. Reps shrink only $SE_i$; trials divide all by $k$. High $I^2$ $\to$ more trials (Case 9: 2$\times$ reps SE 1.50$\to$1.44; 1.5$\times$ trials $\to$1.23). Low $I^2$ $\to$ reps help too. Few trials $\to$ $\tau$ itself poorly known $\to$ more trials. PI barely narrows either way ($\tau$ is real); narrow it only by \emph{explaining} $\tau$ (moderators).
   \item Rows are treatment means (stage 1 done by someone else) $\to$ straight to stage 2. No SE? (1) ask for plot data / SEs; (2) recover: SD $=$ CV$\times$mean, SE from LSD, $p$ or $F$; binomial SE from $n$ plants; (3) impute a common CV from trials that report one; (4) unweighted: \code{lmer(effect\char`~1+(1|site))}, no $I^2$ ($\tau$ and noise mixed), but observed spread $\approx$ what a new trial shows; (5) weight by $n$ reps (crude). Say which one you used.
 \end{itemize}
 \begin{key}\small
