@@ -360,6 +360,7 @@ Random effects & $b_i=\mu+u_i+\varepsilon_i$, $u\sim N(0,\tau^2)$; weight $1/(SE
   \item Meta-regression (\code{mods=}): $R^2$ = share of $\tau^2$ explained; p = is it real.
   \item Two-stage: summaries only, mixed protocols. One-stage \code{lmer(y\char`\~x+(x|study))}: raw rows, one design.
   \item $\sim$10 trials: \code{test="knha"}. Several trts sharing one check (correlated): \code{rma.mv}.
+  \item Rows are treatment means (stage 1 done by someone else) $\to$ straight to stage 2. No SE? (1) ask for plot data / SEs; (2) recover: SD $=$ CV$\times$mean, SE from LSD, $p$ or $F$; binomial SE from $n$ plants; (3) impute a common CV from trials that report one; (4) unweighted: \code{lmer(effect\char`~1+(1|site))}, no $I^2$ ($\tau$ and noise mixed), but observed spread $\approx$ what a new trial shows; (5) weight by $n$ reps (crude). Say which one you used.
 \end{itemize}
 \begin{key}\small
 Same shape as $H^2$ (real / (real + noise of each estimate)), opposite meaning: high $H^2$ = can rank varieties (good); high $I^2$ = one $\mu$ hides real differences (look for moderators). metafor's printed ``$H^2$'' = $1/(1-I^2)$, unrelated.
